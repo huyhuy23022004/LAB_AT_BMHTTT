@@ -1,94 +1,27 @@
-# LAB 13 (LAB 4): TRAO ĐỔI KHÓA DIFFIE–HELLMAN VÀ TCP SOCKET
-
-* **Họ và tên:** Bùi Ngọc Huy
-* **MSSV:** 1150080137
-* **Lớp:** 11\_ĐH_CNPM2
-* **Môn học:** An toàn và Bảo mật Hệ thống thông tin
-* **Bài thực hành:** **LAB 13** – Trao đổi khóa Diffie–Hellman và TCP Socket (tương ứng nội dung Lab 4)
-* **Video Demo (Lab 13):** <https://youtu.be/A-TkjETgA6w>
-
-## 1. Mục tiêu bài thực hành (Lab 13)
-
-**Mục tiêu tổng quát:** Vận dụng kiến thức mật mã học và lập trình mạng để xây dựng ứng dụng trao đổi khóa, mã hóa, giải mã và truyền nhận dữ liệu có bảo mật theo mô hình Client–Server.
-
-**Các mục tiêu cụ thể:**
-
-* Hiểu nguyên lý hoạt động của giao thức trao đổi khóa Diffie–Hellman, phân biệt khóa công khai, khóa riêng và bí mật chung.
-* Thực hiện trao đổi khóa giữa Alice và Bob, tạo khóa chung và kiểm tra tính đồng nhất của khóa (qua vân tay SHA-256).
-* Sử dụng thuật toán DES để minh họa quá trình mã hóa và giải mã dữ liệu bằng khóa dẫn xuất từ bí mật chung.
-* Xây dựng ứng dụng Client–Server sử dụng TCP Socket, kết hợp Diffie–Hellman và AES-GCM để mã hóa dữ liệu truyền qua mạng.
-* Thiết kế ứng dụng Java trên NetBeans với giao diện Java Swing và chế độ dòng lệnh (CLI).
-* Kết nối SQL Server, lưu trữ và truy xuất lịch sử thao tác mà không lưu nội dung thông điệp hoặc khóa bí mật.
-* Kiểm thử các chức năng và nhận biết những rủi ro bảo mật của giao thức Diffie–Hellman khi không có cơ chế xác thực (tấn công MITM).
-
-## 2. Cấu trúc thư mục dự án
-
-```text
-LAB13_1150080137_BuiNgocHuy/
-├── LAB4_DHSocket/                          # Dự án Java Maven (NetBeans IDE)
-│   ├── pom.xml                             # Khai báo thư viện mssql-jdbc & JDK 17
-│   ├── data_lab4/                          # Thư mục trao đổi khóa công khai (A.pub, B.pub) & khóa DES (A.txt, B.txt)
-│   └── src/main/java/week_04/
-│       ├── CryptoUtil.java                 # Tiện ích DH 2048-bit, SHA-256, DES-CBC, AES-GCM, HEX/Base64
-│       ├── LocalExchange.java              # Đọc/ghi A.pub, B.pub, A.txt, B.txt (không lưu khóa riêng)
-│       ├── FileTextIO.java                 # Đọc / ghi tệp bản mã (.txt)
+LAB 14 (LAB 5): HÀM BĂM, CHỨNG CHỈ SỐ X.509 VÀ BCRYPTHọ và tên: Bùi Ngọc HuyMSSV: 1150080137Lớp: 11_ĐH_CNPM2Môn học: An toàn và Bảo mật Hệ thống thông tinBài thực hành: LAB 14 – Hàm băm, Chứng chỉ số X.509 và BCrypt (tương ứng nội dung Lab 5)Video Demo (Lab 14): https://youtu.be/FQwpALwTt_Q1. Mục tiêu bài thực hành (Lab 14)Mục tiêu tổng quát: Vận dụng kiến thức về hàm băm mật mã học, chứng chỉ số X.509 và kỹ thuật lưu trữ mật khẩu an toàn để xây dựng ứng dụng Java Swing tích hợp Microsoft SQL Server.Các mục tiêu cụ thể:Hiểu nguyên lý và đặc điểm của các hàm băm MD5 ($128\text{ bit}$), SHA-1 ($160\text{ bit}$), SHA-256 ($256\text{ bit}$) và SHA-512 ($512\text{ bit}$).Kiểm tra tính toàn vẹn của tệp tin bằng SHA-256 thông qua tệp sidecar .sha256 (đối chiếu MATCH / MISMATCH).Tạo và kiểm tra chứng chỉ số X.509 tự ký sử dụng cặp khóa RSA $2048\text{ bit}$ và thuật toán ký SHA256withRSA (xuất chuẩn PEM).Sử dụng BCrypt (jBCrypt, cost $12$, salt ngẫu nhiên $128\text{ bit}$) để băm và xác thực mật khẩu an toàn.Xây dựng chức năng đăng ký, đăng nhập và lưu trữ lịch sử thao tác trên Microsoft SQL Server (3 bảng dbo.HashHistory, dbo.PasswordUsers, dbo.CertificateHistory).Rèn luyện kỹ năng xây dựng ứng dụng bảo mật bằng Java Swing trên Apache NetBeans IDE.2. Cấu trúc thư mục dự ánLAB14_1150080137_BuiNgocHuy/
+├── LAB5_HamBam/                            # Dự án Java Maven (NetBeans IDE)
+│   ├── pom.xml                             # Khai báo JDK 17, mssql-jdbc, BouncyCastle (bcprov/bcpkix), jbcrypt
+│   └── src/main/java/week_05/
+│       ├── HashUtil.java                   # Hàm băm dùng chung cho chuỗi UTF-8 và tệp tin (đọc khối 8 KB)
+│       ├── FileTextIO.java                 # Hộp thoại mở / lưu tệp văn bản (.txt, .pem.txt)
 │       ├── DbConfig.java                   # Quản lý kết nối SQL Server (lưu mật khẩu tạm dạng char[])
-│       ├── HistoryDao.java                 # Ghi và truy vấn lịch sử bảng dbo.EventHistory
-│       ├── SocketProtocol.java             # Giao thức bắt tay DH + mã hóa kênh TCP bằng AES-GCM
-│       ├── socket_Server.java              # Bài 4.2: TCP Socket Server chế độ dòng lệnh (CLI)
-│       ├── socket_Client.java              # Bài 4.2: TCP Socket Client chế độ dòng lệnh (CLI)
-│       ├── ServerWorker.java               # Luồng nền (daemon thread) xử lý accept/receive cho Swing Server
-│       ├── frm_Menu.java/.form             # Giao diện Menu chính (mở nhiều form cùng lúc)
+│       ├── HistoryDao.java                 # Ghi / đọc bảng dbo.HashHistory và dbo.CertificateHistory
+│       ├── MD5Util.java                    # Bài 5.1: Hàm băm MD5 (32 ký tự HEX)
+│       ├── SHAUtil.java                    # Bài 5.2: Họ hàm băm SHA-1, SHA-256, SHA-512
+│       ├── FileHashUtil.java               # Bài 5.3: Băm tệp SHA-256, tạo tệp .sha256 và xác minh toàn vẹn
+│       ├── SSLUtil.java                    # Bài 5.4: Tạo chứng chỉ X.509 tự ký (RSA 2048 + SHA256withRSA)
+│       ├── BCryptUtil.java                 # Bài 5.5: Băm và xác minh mật khẩu bằng BCrypt (cost 12)
+│       ├── UserDao.java                    # Bài 5.5: Đăng ký / đăng nhập trên bảng dbo.PasswordUsers
+│       ├── frm_Menu.java/.form             # Giao diện Menu chính (mở 7 cửa sổ chức năng)
 │       ├── frm_KetNoiSQL.java/.form        # Giao diện cấu hình kết nối SQL Server
-│       ├── frm_LichSu.java/.form           # Giao diện xem lịch sử bảng dbo.EventHistory
-│       ├── frm_Alice.java/.form            # Bài 4.1: Giao diện trao đổi khóa DH phía Alice
-│       ├── frm_Bob.java/.form              # Bài 4.1: Giao diện trao đổi khóa DH phía Bob
-│       ├── frm_DESCS.java/.form            # Bài 4.1: Mã hóa / giải mã DES bằng khóa chung DH
-│       ├── frm_socket_Server.java/.form    # Bài 4.2: Giao diện TCP Socket Server (DH + AES-GCM)
-│       └── frm_socket_Client.java/.form    # Bài 4.2: Giao diện TCP Socket Client (DH + AES-GCM)
-├── LAB4_DHSocket.sql                       # Script tạo CSDL LAB4_DHSocket, bảng dbo.EventHistory & user lab4_user
-├── 03_Kiem_Tra.sql                         # Script kiểm tra TOP 20 sự kiện và tổng số bản ghi
+│       ├── frm_LichSu.java/.form           # Giao diện xem lịch sử băm (dbo.HashHistory)
+│       ├── frm_MD5.java/.form              # Bài 5.1: Giao diện băm MD5
+│       ├── frm_SHA.java/.form              # Bài 5.2: Giao diện băm SHA-1 / SHA-256 / SHA-512
+│       ├── frm_FileHash.java/.form         # Bài 5.3: Giao diện kiểm tra tính toàn vẹn tệp tin
+│       ├── frm_SSL.java/.form              # Bài 5.4: Giao diện tạo và lưu chứng chỉ X.509 (PEM)
+│       └── frm_BCrypt.java/.form           # Bài 5.5: Giao diện băm, xác minh và đăng ký/đăng nhập BCrypt
+├── LAB5_HamBam.sql                         # Script tạo CSDL LAB5_HamBam, 3 bảng dữ liệu & tài khoản lab5_user
+├── 03_KIEM_TRA.sql                         # Script truy vấn TOP 20 của 3 bảng trên SSMS
+├── BaoCao_LAB14_1150080137_BuiNgocHuy.docx # Báo cáo Word kèm đầy đủ 12 hình ảnh minh chứng
 └── README.md
-```
-
-## 3. Các chức năng đã hoàn thành
-
-1. **Bài 4.1 – Trao đổi khóa Diffie–Hellman (`frm_Alice`, `frm_Bob`):**
-   * Alice tạo cặp khóa DH $2048\text{ bit}$ (chọn tham số $p, g$) và lưu `A.pub`; Bob đọc `A.pub` để tạo cặp khóa dùng chung $p, g$ và lưu `B.pub`.
-   * Hai bên tính bí mật chung $256\text{ byte}$, đối chiếu **Vân tay SHA-256** ($16$ ký tự HEX đầu) để phát hiện tấn công đứng giữa (MITM), rồi dẫn xuất khóa DES $8\text{ byte}$ lưu ra `A.txt` và `B.txt`.
-2. **Bài 4.1 – Mã hóa DES bằng khóa chung (`frm_DESCS`):**
-   * Nạp khóa Alice (`A.txt`) để mã hóa văn bản bằng `DES/CBC/PKCS5Padding` (kèm IV $8\text{ byte}$ ngẫu nhiên), sau đó nạp khóa Bob (`B.txt`) để giải mã chính xác bản rõ ban đầu. Hỗ trợ lưu/mở tệp bản mã `.txt`.
-3. **Bài 4.2 – TCP Socket kết hợp DH + AES-GCM (Chế độ CLI: `socket_Server`, `socket_Client`):**
-   * Server lắng nghe cổng `12345`. Khi Client kết nối, hai bên tự động bắt tay DH, dẫn xuất khóa phiên AES $16\text{ byte}$ và mã hóa toàn bộ thông điệp bằng `AES/GCM/NoPadding` (IV $12\text{ byte}$ + thẻ xác thực $16\text{ byte}$).
-4. **Bài 4.2 – TCP Socket giao diện Swing (`frm_socket_Server`, `frm_socket_Client`):**
-   * Tách vòng lặp `accept()` sang luồng nền (`ServerWorker`) giúp giao diện Server không bị treo.
-   * Hỗ trợ truyền tiếng Việt Unicode, ngắt kết nối (`Disconnect`) và kết nối lại nhiều phiên (mỗi phiên sinh khóa AES mới với vân tay khác nhau).
-5. **Tích hợp SQL Server (`frm_KetNoiSQL`, `frm_LichSu`):**
-   * Kết nối tới `LAB4_DHSocket` bằng tài khoản đặc quyền tối thiểu `lab4_user`, tự động ghi nhận nhật ký sự kiện (`Alice`, `Bob`, `DESCS`, `Server`, `Client`) vào bảng `dbo.EventHistory` và đối chiếu trên SSMS.
-
-## 4. Hướng dẫn cài đặt và chạy chương trình
-
-### Bước 1: Khởi tạo Cơ sở dữ liệu (SQL Server)
-
-1. Mở **SQL Server Management Studio (SSMS)** và kết nối tới SQL Server (đã bật TCP/IP cổng `14333` và Mixed Mode).
-2. Mở và chạy tệp `LAB4_DHSocket.sql` để tạo cơ sở dữ liệu `LAB4_DHSocket`, bảng `dbo.EventHistory` và tài khoản `lab4_user` (kèm quyền `SELECT, INSERT`).
-
-### Bước 2: Chạy ứng dụng Java (NetBeans IDE)
-
-1. Yêu cầu **JDK 17+** và **Apache NetBeans**.
-2. Mở dự án `LAB4_DHSocket` $\rightarrow$ chuột phải chọn **Clean and Build (`Shift + F11`)** để Maven tải driver `mssql-jdbc`.
-3. **Chạy chế độ giao diện (Swing):** Nhấn **F6 (Run Project)** để mở cửa sổ `frm_Menu`.
-   * Bấm **Kết nối SQL Server** $\rightarrow$ nhập `127.0.0.1`, port `14333`, database `LAB4_DHSocket`, user `lab4_user` và mật khẩu cục bộ $\rightarrow$ bấm **Test Connection**.
-   * Mở lần lượt **4.1 Alice**, **4.1 Bob**, **4.1 DESCS**, **4.2 Socket Server**, **4.2 Socket Client** và **Xem lịch sử** để kiểm thử.
-4. **Chạy chế độ dòng lệnh (CLI):**
-   * Chuột phải `socket_Server.java` $\rightarrow$ **Run File (`Shift + F6`)**.
-   * Chuột phải `socket_Client.java` $\rightarrow$ **Run File (`Shift + F6`)**, nhập thông điệp vào cửa sổ Output và gõ `exit` để thoát.
-
-### Bước 3: Kiểm tra lịch sử trên SSMS
-
-* Mở và chạy tệp `03_Kiem_Tra.sql` trong SSMS để xem 20 sự kiện mới nhất và tổng số bản ghi (`TotalEvents`) trong bảng `dbo.EventHistory`.
-
-## 5. Lưu ý bảo mật & Video Demo (Lab 13)
-
-* **Bảo mật:** Khóa riêng DH chỉ lưu trong bộ nhớ (không ghi ra đĩa); mật khẩu SQL Server không ghi cứng vào mã nguồn; bảng `dbo.EventHistory` chỉ lưu sự kiện thao tác, không lưu bản rõ, khóa riêng hay bí mật chung.
-* **Link YouTube:** <https://youtu.be/A-TkjETgA6w>
+3. Các chức năng đã hoàn thànhBài 5.1 – Hàm băm MD5 (MD5Util, frm_MD5):Băm văn bản UTF-8 ra chuỗi $32$ ký tự HEX; kiểm chứng trùng khớp vector chuẩn với "abc" (900150983cd24fb0d6963f7d28e17f72), chuỗi rỗng "" và hiệu ứng tuyết lở với "abd".Bài 5.2 – Họ hàm băm SHA (SHAUtil, frm_SHA):Tính đồng thời SHA-1 ($40$ HEX), SHA-256 ($64$ HEX) và SHA-512 ($128$ HEX), hỗ trợ văn bản tiếng Việt có dấu UTF-8 và tự động lưu lịch sử vào SQL Server.Bài 5.3 – Kiểm tra tính toàn vẹn tệp tin (FileHashUtil, frm_FileHash):Băm tệp hopdong.txt theo từng khối đệm $8\text{ KB}$, xuất tệp sidecar hopdong.txt.sha256 đúng chuẩn sha256sum, xác minh trả về MATCH khi tệp nguyên vẹn và MISMATCH ngay lập tức khi sửa đổi $1$ ký tự.Bài 5.4 – Tạo chứng chỉ số X.509 tự ký (SSLUtil, frm_SSL):Sinh cặp khóa RSA $2048\text{ bit}$, ký bằng SHA256withRSA (thời hạn $365$ ngày) qua thư viện BouncyCastle, tự kiểm tra chữ ký và xuất tệp PEM (lab5_certificate.pem.txt $\rightarrow$ đổi sang .crt kiểm tra hợp lệ trên Windows Certificate Details / certutil -dump).Bài 5.5 – Băm mật khẩu an toàn bằng BCrypt (BCryptUtil, UserDao, frm_BCrypt):Băm mật khẩu tối thiểu $8$ ký tự với cost $12$ ($2^{12}$ vòng lặp) và salt ngẫu nhiên $128\text{ bit}$ cho ra chuỗi $60$ ký tự dạng $2a$12$....Hỗ trợ Hash Password, Verify Password (đúng/sai), Register SQL và Login SQL đối chiếu trực tiếp với bảng dbo.PasswordUsers.Tích hợp Microsoft SQL Server (DbConfig, HistoryDao, frm_KetNoiSQL, frm_LichSu):Kết nối cổng 14333 bằng tài khoản đặc quyền tối thiểu lab5_user (chỉ cấp SELECT, INSERT), sử dụng PreparedStatement chống SQL Injection và đối chiếu đầy đủ 3 bảng dữ liệu trên SSMS.4. Hướng dẫn cài đặt và chạy chương trìnhBước 1: Khởi tạo Cơ sở dữ liệu (SQL Server)Mở SQL Server Management Studio (SSMS) và kết nối tới SQL Server (đã bật TCP/IP cổng 14333 và Mixed Mode).Mở và chạy tệp LAB5_HamBam.sql để tạo cơ sở dữ liệu LAB5_HamBam, 3 bảng (dbo.HashHistory, dbo.PasswordUsers, dbo.CertificateHistory) và tài khoản lab5_user (mật khẩu cục bộ LabUser@2026).Bước 2: Chạy ứng dụng Java (NetBeans IDE)Yêu cầu JDK 17+ và Apache NetBeans IDE.Mở dự án LAB5_HamBam $\rightarrow$ chuột phải chọn Clean and Build (Shift + F11) để Maven tải mssql-jdbc, bcprov-jdk18on, bcpkix-jdk18on và jbcrypt.Nhấn F6 (Run Project) để mở cửa sổ chính frm_Menu.Bấm Kết nối SQL Server $\rightarrow$ nhập 127.0.0.1, port 14333, database LAB5_HamBam, user lab5_user và mật khẩu cục bộ $\rightarrow$ bấm Test Connection.Mở lần lượt 5.1 MD5, 5.2 SHA, 5.3 File Hash, 5.4 Chứng chỉ X.509, 5.5 BCrypt và Xem lịch sử băm để kiểm thử.Bước 3: Kiểm tra dữ liệu trên SSMSMở và chạy tệp 03_KIEM_TRA.sql trong SSMS để đối chiếu đồng thời 20 bản ghi mới nhất của cả 3 bảng dbo.HashHistory, dbo.PasswordUsers và dbo.CertificateHistory.5. Lưu ý bảo mật & Video Demo (Lab 14)Bảo mật: Bảng dbo.PasswordUsers chỉ lưu chuỗi băm BCrypt ($2a$12$...), tuyệt đối không lưu mật khẩu gốc; mật khẩu kết nối SQL Server không ghi cứng vào mã nguồn (lưu tạm bằng char[] trong bộ nhớ); toàn bộ truy vấn sử dụng PreparedStatement.Link YouTube: https://youtu.be/FQwpALwTt_Q
